@@ -1,0 +1,30 @@
+[
+  {
+    "condition": [
+      [
+        "past3_pending_fraction",
+        0.0,
+        0.07986111308758458
+      ]
+    ],
+    "action": [
+      6,
+      3
+    ],
+    "mean_bytes_saved": 12623824.416666666
+  },
+  {
+    "condition": [
+      [
+        "cache_valid",
+        0.3958333432674408,
+        0.921875
+      ]
+    ],
+    "action": [
+      6,
+      3
+    ],
+    "mean_bytes_saved": 13685664.0
+  }
+]

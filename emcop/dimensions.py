@@ -1,0 +1,12 @@
+from __future__ import annotations
+
+OBSERVATION_DIM = 26
+
+
+DENSE_CANDIDATE_DIM = 31
+
+
+MOTION_CANDIDATE_DIM = 16
+
+
+GROUP_COUNT = 16

@@ -1,0 +1,36 @@
+{
+  "updates": 500,
+  "minimum_updates": 50,
+  "evaluation_interval": 5,
+  "patience_evaluations": 10,
+  "minimum_selection_improvement": 0.001,
+  "evaluation_seed": 7,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "ppo_clip": 0.1,
+  "ppo_epochs": 5,
+  "entropy_mode": "full",
+  "entropy_coefficient": 0.01,
+  "expected_volume_coefficient": 0.0,
+  "value_coefficient": 0.5,
+  "volume_advantage_weight": 1.0,
+  "learning_rate": 0.0003,
+  "initial_shadow_price": 5.0,
+  "shadow_price_learning_rate": 0.1,
+  "collision_rate_margin": 0.01,
+  "planning_gain_retention_target": 0.9,
+  "motion_delay_frames": 2,
+  "motion_max_age_frames": 5,
+  "motion_rates": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "global_volume_cap": 1.0,
+  "max_rates": {
+    "detection": 1.0,
+    "segmentation": 1.0
+  }
+}
