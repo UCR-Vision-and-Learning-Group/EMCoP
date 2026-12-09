@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#086b59">
+  <title>EMCoP: Efficient Multi-Task Cooperative Perception</title>
+  <meta name="description" content="EMCoP learns what vehicles should share for trajectory planning across detection, segmentation, and motion prediction.">
+  <link rel="canonical" href="https://ucr-vision-and-learning-group.github.io/EMCoP/">
+  <meta property="og:title" content="EMCoP: Efficient Multi-Task Cooperative Perception">
+  <meta property="og:description" content="What should vehicles share when several tasks inform the same path?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ucr-vision-and-learning-group.github.io/EMCoP/">
+  <meta property="og:image" content="https://ucr-vision-and-learning-group.github.io/EMCoP/assets/social.jpg">
+  <link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar"><div class="wrap bar">
+    <a class="lab" href="https://github.com/UCR-Vision-and-Learning-Group"><b>UCR</b><span>Vision and Learning Group</span></a>
+    <nav aria-label="Sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#trajectories">Trajectories</a></nav>
+  </div></header>
+  <main id="main">
+    <header class="wrap masthead">
+      <h1><span class="name">EMCoP</span><span class="subtitle">Efficient Multi-Task Cooperative Perception</span></h1>
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://advaitgupta.github.io/">Advait Gupta</a></li>
+        <li><a href="https://www.linkedin.com/in/hasin-us-sami-465435166">Hasin Us Sami</a></li>
+        <li><a href="https://basakguler.github.io/">Basak Guler</a></li>
+        <li><a href="https://hangqiu.github.io/">Hang Qiu</a></li>
+        <li><a href="https://www.cs.ucr.edu/~krish/">Srikanth Krishnamurthy</a></li>
+        <li><a href="https://vcg.engr.ucr.edu/amit">Amit Roy-Chowdhury</a></li>
+      </ul>
+      <a class="affiliation" href="https://www.ucr.edu/"><img src="assets/ucr-monogram.png" alt="" width="211" height="226"><span>University of California, Riverside</span></a>
+      <div class="resources">
+        <a class="primary" href="assets/EMCoP.pdf"><img src="assets/paper.svg" alt="" width="18" height="18">Paper</a>
+        <a href="https://github.com/UCR-Vision-and-Learning-Group/EMCoP"><img src="assets/code.svg" alt="" width="18" height="18">Code</a>
+        <a href="https://huggingface.co/UCR-Vision-and-Learning-Group/EMCoP"><img src="assets/huggingface.svg" alt="" width="20" height="18">Model</a>
+      </div>
+    </header>
+
+    <section id="abstract" class="band"><div class="wrap">
+      <h2>Abstract</h2>
+      <p class="prose">A vehicle approaching an intersection may not see what lies behind the vehicle ahead. Its peers can share another view, but they need not send everything they see. Detection and segmentation can both tell the planner that a region is occupied; motion prediction can tell it whether that region is about to clear.</p>
+      <p class="prose">EMCoP learns what to share across <strong>detection</strong>, <strong>segmentation</strong>, and <strong>motion prediction</strong> using a single reinforcement-learning policy. It judges a sharing decision by the path the vehicle can plan, then skips updates when receivers already have sufficiently recent information. On the V2X-Sim test set, EMCoP sends <strong>73% fewer task-message bytes</strong> than full sharing while retaining <strong>92% of its reduction in path error</strong> over local observations alone.</p>
+      <figure class="diagram"><a class="zoom" href="assets/figure1_vector.svg"><img src="assets/figure1_vector.svg" width="1774" height="887" alt="Two peers observe traffic outside the planning vehicle's view. Separate task selectors send overlapping information; EMCoP chooses which messages the planner needs across tasks."></a>
+      <figcaption>EMCoP selects messages for their combined effect on the planned path, rather than for each task's accuracy in isolation.</figcaption></figure>
+    </div></section>
+
+    <section id="method" class="band"><div class="wrap">
+      <h2>Method</h2>
+      <p class="prose">EMCoP trains one recurrent policy to choose messages across all peers and tasks. During training, a frozen planner predicts a path using the messages selected together. Feedback on path error, predicted overlap, and total bytes sent helps the policy learn when one task already provides enough information and when another task is worth sharing.</p>
+      <div class="pair">
+        <div><h3>Choose the messages</h3><p>At each frame, the policy uses the current scene and recent sharing history to decide how many groups each peer sends for each task. It ranks the available groups and sends the highest-scoring ones within that allocation.</p></div>
+        <div><h3>Skip repeated updates</h3><p>Paired training replays measure what happens when selected updates are omitted. A fitted rule can skip a detection or segmentation update only when the scene matches its conditions and every receiver has a copy no more than 0.4 seconds old.</p></div>
+      </div>
+      <figure class="diagram"><a class="zoom" href="assets/method.svg"><img src="assets/method.svg" width="2400" height="1402" loading="lazy" alt="EMCoP architecture: senders produce task groups, the joint policy selects groups, rules filter eligible updates, and delivered messages feed the frozen planner."></a>
+      <figcaption>EMCoP-RL is the learned sharing policy; EMCoP adds the update-skipping rules.</figcaption></figure>
+    </div></section>
+
+    <section id="results" class="band"><div class="wrap">
+      <h2>Results and comparisons</h2>
+      <p class="intro">On the official V2X-Sim test set, EMCoP retains 92.44% of the path-error improvement from full sharing while sending 26.61% of its task-message bytes.</p>
+      <div class="table-scroll" role="region" aria-label="V2X-Sim comparison table" tabindex="0">
+        <table>
+          <caption>V2X-Sim test set <span>/</span> delayed delivery</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Volume &#8595;<small>% of all-on</small></th><th scope="col">Gain retained &#8593;<small>%</small></th><th scope="col">ADE &#8595;<small>meters</small></th><th scope="col">Predicted overlap &#8595;<small>% of paths</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Local-only</th><td>0.00</td><td>0.00</td><td>0.7047</td><td>11.41</td></tr>
+            <tr><th scope="row">All-on broadcast</th><td>100.00</td><td>100.00</td><td>0.6039</td><td>6.47</td></tr>
+          </tbody><tbody>
+            <tr><th scope="row">Where2comm</th><td>49.84</td><td>86.13</td><td>0.6179</td><td>9.18</td></tr>
+            <tr><th scope="row">CooperTrim</th><td>86.83</td><td>92.39</td><td>0.6116</td><td>7.88</td></tr>
+            <tr><th scope="row">When2com</th><td>56.42</td><td>67.00</td><td>0.6372</td><td>11.18</td></tr>
+            <tr><th scope="row">Who2com</th><td>31.76</td><td>38.19</td><td>0.6662</td><td>10.12</td></tr>
+            <tr><th scope="row">Independent PPO</th><td>33.47</td><td>29.17</td><td>0.6753</td><td>11.06</td></tr>
+          </tbody><tbody class="ours">
+            <tr><th scope="row">EMCoP-RL</th><td>32.88</td><td>93.12</td><td>0.6109</td><td>8.59</td></tr>
+            <tr><th scope="row">EMCoP</th><td>26.61</td><td>92.44</td><td>0.6116</td><td>8.35</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">ADE is mean distance from the recorded path. Gain retained measures how much of the ADE reduction from local-only to all-on each method preserves. Predicted overlap is an open-loop measurement, not an observed collision.</p>
+      <div class="pair findings">
+        <div><h3>Joint vs. independent policies</h3><p>At nearly the same volume, EMCoP-RL retains 93.12% of the gain, compared with 29.17% for three independent PPO policies trained with the same planning reward.</p></div>
+        <div><h3>EMCoP vs. CooperTrim</h3><p>Both reach 0.6116&nbsp;m ADE to four decimal places. EMCoP sends about 69% fewer bytes than CooperTrim, with predicted overlap of 8.35% versus 7.88%.</p></div>
+      </div>
+    </div></section>
+
+    <section id="trajectories" class="band"><div class="wrap">
+      <h2>Qualitative trajectories</h2>
+      <p class="intro">Same traffic, three predicted paths.</p>
+      <figure class="route-figure">
+        <a class="zoom" href="assets/route.webp"><img src="assets/route.webp" width="2100" height="616" alt="Bird's-eye view of a validation scene. The ego vehicle starts behind traffic. The inset separates three predicted paths from the dotted recorded route." loading="lazy"></a>
+        <figcaption class="legend"><span><i class="line recorded"></i>Recorded route</span><span><i class="line emcop"></i>EMCoP</span><span><i class="line where"></i>Where2comm</span><span><i class="line cooper"></i>CooperTrim</span></figcaption>
+      </figure>
+      <p class="prose">The close-ups below show three predictions starting at 5.0&nbsp;s in this validation scene. The faint vehicle shows the ego vehicle's starting position; the colored outline shows its predicted position three seconds later. Black marks the other vehicle's recorded position. Only the EMCoP prediction clears it in this example.</p>
+      <div class="panels">
+        <figure><a class="zoom" href="assets/emcop.webp"><img src="assets/emcop.webp" width="800" height="487" loading="lazy" alt="Green EMCoP prediction ends clear of the other vehicle."></a><figcaption><b><i class="line emcop"></i>EMCoP</b><span>2.092 m ADE</span></figcaption></figure>
+        <figure><a class="zoom" href="assets/where2comm.webp"><img src="assets/where2comm.webp" width="800" height="487" loading="lazy" alt="Blue Where2comm prediction partly overlaps the black vehicle, marked in red."></a><figcaption><b><i class="line where"></i>Where2comm</b><span>2.256 m ADE</span></figcaption></figure>
+        <figure><a class="zoom" href="assets/coopertrim.webp"><img src="assets/coopertrim.webp" width="800" height="487" loading="lazy" alt="Pink CooperTrim prediction partly overlaps the black vehicle, marked in red."></a><figcaption><b><i class="line cooper"></i>CooperTrim</b><span>2.377 m ADE</span></figcaption></figure>
+      </div>
+    </div></section>
+
+    <section id="citation" class="band"><div class="wrap">
+      <h2>Citation</h2>
+      <div class="citation"><button type="button" id="copy" title="Copy BibTeX" aria-label="Copy BibTeX" hidden><img src="assets/copy.svg" alt="" width="17" height="17"></button>
+      <pre id="bibtex">@misc{gupta2026emcop,
+  title  = {{EMCoP}: Efficient Multi-Task Cooperative Perception},
+  author = {Gupta, Advait and Sami, Hasin Us and Guler, Basak and
+            Qiu, Hang and Krishnamurthy, Srikanth and Roy-Chowdhury, Amit},
+  year   = {2026},
+  url    = {https://ucr-vision-and-learning-group.github.io/EMCoP/}
+}</pre></div><span id="copy-status" role="status"></span>
+    </div></section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/UCR-Vision-and-Learning-Group">UCR Vision and Learning Group</a><a href="mailto:advait.gupta@email.ucr.edu">Contact</a></footer>
+  <dialog id="viewer" aria-label="Figure detail"><div><button type="button" id="close" aria-label="Close figure" title="Close figure">&#215;</button><img id="full" alt=""><a id="original">Open original figure &#8599;</a></div></dialog>
+</body>
+</html>

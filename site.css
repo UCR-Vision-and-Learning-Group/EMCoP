@@ -1,0 +1,130 @@
+:root {
+  color-scheme: light;
+  --ink: #192e35;
+  --body: #344950;
+  --muted: #53666b;
+  --accent: #086b59;
+  --rule: #d7e1de;
+  --tint: #eef6f3;
+  --serif: Georgia, "Times New Roman", serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+* {box-sizing: border-box}
+body, h1, h2, h3, p, figure, ul, pre {margin: 0}
+body {font-size: 16px; line-height: 1.55}
+a {color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px}
+a:hover {text-decoration: underline}
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {outline: 3px solid #ba6826; outline-offset: 3px}
+button {cursor: pointer; font: inherit}
+img {display: block; max-width: 100%}
+.wrap {width: min(100% - 56px, 1032px); margin-inline: auto}
+.skip {position: absolute; z-index: 3; top: -6rem; left: 1rem; background: white; padding: 10px}
+.skip:focus {top: 4px}
+.topbar {border-bottom: 1px solid var(--rule)}
+.bar, .lab, nav, .resources, footer {display: flex; align-items: center}
+.bar {min-height: 63px; justify-content: space-between; gap: 20px}
+.lab, nav a, .resources a, footer a {text-decoration: none}
+.lab {gap: 12px; color: var(--ink); font-size: 14px}
+.lab b {font: bold 23px var(--serif); color: #203d64; padding-right: 12px; border-right: 1px solid #9fb3af}
+nav {gap: 25px}
+nav a {color: var(--muted); font-size: 14px}
+.masthead {text-align: center; padding-block: 49px 36px}
+h1 {font-weight: 500}
+.name, .subtitle {display: block}
+.name {font: 600 90px/1.03 var(--serif); color: #163c3b}
+.subtitle {font: 500 36px/1.18 var(--serif); margin: 8px auto 21px; text-wrap: balance}
+.authors {display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; list-style: none; padding: 0; font-size: 15px; font-weight: 550}
+.authors a, .affiliation {text-decoration: none}
+.affiliation {display: inline-flex; align-items: center; gap: 10px; color: #000; font-size: 15px; margin-top: 12px}
+.affiliation img {height: 30px; width: auto; flex: none}
+.resources {justify-content: center; gap: 9px; margin-top: 21px}
+.resources a {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 5px 15px; border: 1px solid #bfceca; border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--ink)}
+.resources a:hover {background: var(--tint); border-color: var(--accent); text-decoration: none}
+.resources .primary {background: #19574e; color: white; border-color: #19574e}
+.resources .primary:hover {background: #12443e}
+.primary img {filter: invert(1)}
+.route-figure {margin-bottom: 22px}
+.zoom {display: block; cursor: zoom-in}
+.zoom img {width: 100%; height: auto}
+figcaption, .note, footer {color: var(--muted); font-size: 14px}
+.panels figcaption {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding-top: 10px}
+.legend {display: flex; flex-wrap: wrap; gap: 5px 18px; padding-top: 10px; font-size: 13px}
+.legend span {display: inline-flex; align-items: center; gap: 6px}
+.line {display: inline-block; width: 19px; height: 0; border-top: 3px solid; vertical-align: middle}
+.recorded {color: #213b47; border-top-style: dotted}
+.emcop {color: #078168}
+.where {color: #2867c4}
+.cooper {color: #ab377c}
+.band {border-top: 1px solid var(--rule); padding: 43px 0 47px; scroll-margin-top: 10px}
+h2 {font: 500 35px/1.2 var(--serif); text-wrap: balance; margin-bottom: 17px}
+.intro {font: 400 24px/1.4 var(--serif); margin: 0 0 16px}
+.prose, .pair p {color: var(--body); line-height: 1.65}
+.prose + .prose {margin-top: 14px}
+.diagram {margin: 27px auto 0; max-width: 930px}
+.diagram figcaption {padding-top: 13px; text-align: center}
+.pair {display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin: 23px 0 0}
+h3 {font-size: 16px; font-weight: 660; margin-bottom: 5px}
+.table-scroll {overflow-x: auto; margin: 24px 0 12px}
+table {border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px}
+caption {text-align: left; font-weight: 650; padding: 0 0 10px}
+caption span {color: #899a96; padding: 0 5px}
+td, th {text-align: right; padding: 8px 15px; border-bottom: 1px solid #e3e9e7}
+th:first-child {text-align: left}
+thead {background: #f2f5f4}
+thead th {font-size: 14px; line-height: 1.4}
+thead small {display: block; color: var(--muted); font-weight: 400; font-size: 12px}
+tbody th {font-weight: 500}
+tbody + tbody tr:first-child > * {border-top: 1px solid #aebfba}
+.ours {background: var(--tint)}
+.ours th {font-weight: 700; color: #155e4d}
+.note {line-height: 1.55}
+.findings {margin-top: 23px}
+.panels {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin-top: 23px}
+.panels figcaption {font-size: 13px}
+.panels b {color: var(--ink)}
+.panels i {width: 14px; margin-right: 6px}
+.citation {position: relative; background: #f4f6f5; border-left: 2px solid #87afa3}
+.citation pre {font: 13px/1.55 ui-monospace, monospace; padding: 17px 51px 17px 17px; white-space: pre-wrap; overflow-wrap: anywhere}
+.citation button, #close {display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 1px solid #bccac6; border-radius: 4px; background: white; color: var(--ink)}
+.citation button[hidden] {display: none}
+#copy-status {font-size: 13px; color: var(--accent)}
+footer {border-top: 1px solid var(--rule); justify-content: space-between; padding: 20px 0 32px; gap: 15px}
+dialog {color: var(--ink); border: none; border-radius: 4px; padding: 0; max-width: min(96vw, 1500px); max-height: 94vh; overflow: auto}
+dialog::backdrop {background: #102126cf}
+dialog > div {position: relative; padding: 42px 12px 8px}
+#full {width: auto; min-width: min(85vw, 580px); max-width: 100%; max-height: 74vh; object-fit: contain; margin: auto}
+#original {display: block; text-align: center; font-size: 13px; padding: 8px}
+#close {font-size: 23px; line-height: 1}
+@media (max-width: 740px) {
+  .bar {flex-wrap: wrap; gap: 0 15px; padding-block: 9px}
+  nav {gap: 15px; flex-wrap: wrap}
+  nav a {font-size: 13px}
+  .name {font-size: 72px}
+  .subtitle {font-size: 30px}
+  .authors {gap: 3px 13px}
+  .pair {gap: 25px}
+  .panels figcaption {display: grid; gap: 1px}
+  .table-scroll {max-width: 100%}
+}
+@media (max-width: 560px) {
+  .wrap {width: calc(100% - 32px)}
+  .bar {justify-content: center; flex-direction: column; gap: 5px}
+  .lab {font-size: 13px}.lab b {font-size: 19px}
+  .masthead {padding-block: 29px 23px}
+  .name {font-size: 62px}
+  .subtitle {font-size: 27px; margin: 6px 0 16px}
+  .authors, .affiliation {font-size: 14px}
+  .legend {font-size: 12px; gap: 5px 12px}
+  .line {width: 11px}
+  .band {padding: 29px 0 32px}
+  h2 {font-size: 29px; margin-bottom: 12px}
+  .intro {font-size: 21px}
+  .pair {grid-template-columns: 1fr; gap: 15px}
+  .panels {grid-template-columns: 1fr; gap: 21px}
+  .panels figcaption {display: flex; gap: 8px; font-size: 14px; padding-top: 5px}
+  .diagram {margin-top: 18px}
+  td, th {padding: 7px 6px}
+  table {font-size: 13px} thead th {font-size: 12px}
+}
