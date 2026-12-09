@@ -1,11 +1,12 @@
 :root {
   color-scheme: light;
-  --ink: #192e35;
-  --body: #344950;
-  --muted: #53666b;
-  --accent: #086b59;
-  --rule: #d7e1de;
-  --tint: #eef6f3;
+  --ink: #20332a;
+  --body: #34473b;
+  --muted: #506257;
+  --accent: #17643b;
+  --deep: #104c2d;
+  --rule: #d5e4d9;
+  --tint: #e8f4eb;
   --serif: Georgia, "Times New Roman", serif;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
@@ -16,7 +17,7 @@ body, h1, h2, h3, p, figure, ul, pre {margin: 0}
 body {font-size: 16px; line-height: 1.55}
 a {color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px}
 a:hover {text-decoration: underline}
-a:focus-visible, button:focus-visible, [tabindex]:focus-visible {outline: 3px solid #ba6826; outline-offset: 3px}
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {outline: 3px solid var(--accent); outline-offset: 3px}
 button {cursor: pointer; font: inherit}
 img {display: block; max-width: 100%}
 .wrap {width: min(100% - 56px, 1032px); margin-inline: auto}
@@ -27,23 +28,23 @@ img {display: block; max-width: 100%}
 .bar {min-height: 63px; justify-content: space-between; gap: 20px}
 .lab, nav a, .resources a, footer a {text-decoration: none}
 .lab {gap: 12px; color: var(--ink); font-size: 14px}
-.lab b {font: bold 23px var(--serif); color: #203d64; padding-right: 12px; border-right: 1px solid #9fb3af}
+.lab b {font: bold 23px var(--serif); color: var(--deep); padding-right: 12px; border-right: 1px solid var(--rule)}
 nav {gap: 25px}
-nav a {color: var(--muted); font-size: 14px}
+nav a {color: var(--accent); font-size: 14px}
 .masthead {text-align: center; padding-block: 49px 36px}
 h1 {font-weight: 500}
 .name, .subtitle {display: block}
-.name {font: 600 90px/1.03 var(--serif); color: #163c3b}
+.name {font: 600 90px/1.03 var(--serif); color: var(--accent)}
 .subtitle {font: 500 36px/1.18 var(--serif); margin: 8px auto 21px; text-wrap: balance}
 .authors {display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; list-style: none; padding: 0; font-size: 15px; font-weight: 550}
 .authors a, .affiliation {text-decoration: none}
-.affiliation {display: inline-flex; align-items: center; gap: 10px; color: #000; font-size: 15px; margin-top: 12px}
-.affiliation img {height: 30px; width: auto; flex: none}
+.affiliation {display: inline-flex; align-items: center; gap: 6px; color: #000; font-size: 15px; margin-top: 12px}
+.affiliation img {height: 1em; width: auto; flex: none}
 .resources {justify-content: center; gap: 9px; margin-top: 21px}
-.resources a {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 5px 15px; border: 1px solid #bfceca; border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--ink)}
+.resources a {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 5px 15px; border: 1px solid var(--rule); border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--accent)}
 .resources a:hover {background: var(--tint); border-color: var(--accent); text-decoration: none}
-.resources .primary {background: #19574e; color: white; border-color: #19574e}
-.resources .primary:hover {background: #12443e}
+.resources .primary {background: var(--accent); color: white; border-color: var(--accent)}
+.resources .primary:hover {background: var(--deep); border-color: var(--deep)}
 .primary img {filter: invert(1)}
 .route-figure {margin-bottom: 22px}
 .zoom {display: block; cursor: zoom-in}
@@ -58,34 +59,34 @@ figcaption, .note, footer {color: var(--muted); font-size: 14px}
 .where {color: #2867c4}
 .cooper {color: #ab377c}
 .band {border-top: 1px solid var(--rule); padding: 43px 0 47px; scroll-margin-top: 10px}
-h2 {font: 500 35px/1.2 var(--serif); text-wrap: balance; margin-bottom: 17px}
+h2 {font: 500 35px/1.2 var(--serif); text-wrap: balance; margin-bottom: 17px; color: var(--deep)}
 .intro {font: 400 24px/1.4 var(--serif); margin: 0 0 16px}
 .prose, .pair p {color: var(--body); line-height: 1.65}
 .prose + .prose {margin-top: 14px}
 .diagram {margin: 27px auto 0; max-width: 930px}
 .diagram figcaption {padding-top: 13px; text-align: center}
 .pair {display: grid; grid-template-columns: 1fr 1fr; gap: 38px; margin: 23px 0 0}
-h3 {font-size: 16px; font-weight: 660; margin-bottom: 5px}
+h3 {font-size: 16px; font-weight: 660; margin-bottom: 5px; color: var(--deep)}
 .table-scroll {overflow-x: auto; margin: 24px 0 12px}
 table {border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px}
-caption {text-align: left; font-weight: 650; padding: 0 0 10px}
+caption {text-align: left; font-weight: 650; padding: 0 0 10px; color: var(--deep)}
 caption span {color: #899a96; padding: 0 5px}
 td, th {text-align: right; padding: 8px 15px; border-bottom: 1px solid #e3e9e7}
 th:first-child {text-align: left}
-thead {background: #f2f5f4}
+thead {background: #f1f7f2; color: var(--deep)}
 thead th {font-size: 14px; line-height: 1.4}
 thead small {display: block; color: var(--muted); font-weight: 400; font-size: 12px}
 tbody th {font-weight: 500}
 tbody + tbody tr:first-child > * {border-top: 1px solid #aebfba}
-.ours {background: var(--tint)}
-.ours th {font-weight: 700; color: #155e4d}
+.ours {background: var(--tint); color: var(--deep)}
+.ours th {font-weight: 700}
 .note {line-height: 1.55}
 .findings {margin-top: 23px}
 .panels {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin-top: 23px}
 .panels figcaption {font-size: 13px}
 .panels b {color: var(--ink)}
 .panels i {width: 14px; margin-right: 6px}
-.citation {position: relative; background: #f4f6f5; border-left: 2px solid #87afa3}
+.citation {position: relative; background: #f4f8f5; border-left: 2px solid var(--accent)}
 .citation pre {font: 13px/1.55 ui-monospace, monospace; padding: 17px 51px 17px 17px; white-space: pre-wrap; overflow-wrap: anywhere}
 .citation button, #close {display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 1px solid #bccac6; border-radius: 4px; background: white; color: var(--ink)}
 .citation button[hidden] {display: none}
