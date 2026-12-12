@@ -36,10 +36,12 @@ h1 {font-weight: 500}
 .name, .subtitle {display: block}
 .name {font: 600 90px/1.03 var(--serif); color: var(--accent)}
 .subtitle {font: 500 36px/1.18 var(--serif); margin: 8px auto 21px; text-wrap: balance}
-.authors {display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; list-style: none; padding: 0; font-size: 15px; font-weight: 550}
+.authors {list-style: none; padding: 0; font: 18px/1.7 var(--serif); text-wrap: balance}
+.authors li {display: inline; white-space: nowrap}
+.authors li:not(:last-child)::after {content: "\00b7"; margin-inline: 9px; color: #999}
 .authors a, .affiliation {text-decoration: none}
-.affiliation {display: inline-flex; align-items: center; gap: 6px; color: #000; font-size: 15px; margin-top: 12px}
-.affiliation img {height: 1em; width: auto; flex: none}
+.affiliation {display: inline-flex; align-items: center; gap: 10px; color: #000; font: 15px/1.4 var(--serif); margin-top: 18px}
+.affiliation img {height: 32px; width: auto; flex: none; object-fit: contain}
 .resources {justify-content: center; gap: 9px; margin-top: 21px}
 .resources a {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 5px 15px; border: 1px solid var(--rule); border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--accent)}
 .resources a:hover {background: var(--tint); border-color: var(--accent); text-decoration: none}
@@ -104,10 +106,14 @@ dialog > div {position: relative; padding: 42px 12px 8px}
   nav a {font-size: 13px}
   .name {font-size: 72px}
   .subtitle {font-size: 30px}
-  .authors {gap: 3px 13px}
   .pair {gap: 25px}
   .panels figcaption {display: grid; gap: 1px}
   .table-scroll {max-width: 100%}
+}
+@media (max-width: 640px) {
+  .authors {font-size: 15px; line-height: 1.9}
+  .authors li:not(:last-child)::after {margin-inline: 4px}
+  .affiliation {font-size: 13px}
 }
 @media (max-width: 560px) {
   .wrap {width: calc(100% - 32px)}
@@ -116,7 +122,6 @@ dialog > div {position: relative; padding: 42px 12px 8px}
   .masthead {padding-block: 29px 23px}
   .name {font-size: 62px}
   .subtitle {font-size: 27px; margin: 6px 0 16px}
-  .authors, .affiliation {font-size: 14px}
   .legend {font-size: 12px; gap: 5px 12px}
   .line {width: 11px}
   .band {padding: 29px 0 32px}
