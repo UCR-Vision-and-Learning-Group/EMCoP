@@ -33,19 +33,14 @@ python -m pip install -r requirements.txt
 bash scripts/setup_dependencies.sh
 ```
 
-### Pretrained Checkpoints
+### Pretrained Models
 
-| Files in `checkpoints/` | Component |
-| --- | --- |
-| `policy.pt` | Joint communication policy |
-| `planner.pt` | Frozen trajectory planner |
-| `detection.pt`, `segmentation.pt`, `motion.pt` | Frozen perception models |
-| [`rules.json`](checkpoints/rules.json) | Update-skipping rules |
+EMCoP downloads the required weights from [Hugging Face][hf-model] on first use and verifies their SHA-256 checksums. Subsequent runs use the Hugging Face cache.
 
-### Verification
+Optional prefetch and verification:
 
 ```bash
-(cd checkpoints && sha256sum -c SHA256SUMS)
+python -m emcop.checkpoints
 python -m unittest discover -s tests
 ```
 
@@ -62,6 +57,8 @@ The preparation script generates three-second planning targets, vehicle poses, a
 
 ## Evaluation
 
+By default, evaluation uses the pretrained policy from [Hugging Face][hf-model] and the [update-skipping rules](checkpoints/rules.json). No local training is required.
+
 ```bash
 python -m emcop.run evaluate
 ```
@@ -77,20 +74,23 @@ python -m emcop.run evaluate --policy-only --output runs/policy
 
 The replay uses the paper's recorded forward-difference ego speed and supplied route command. Peer motion histories come from tracked detector outputs. Future paths and obstacle boxes are used to score predictions, not as messages.
 
-## Training
+## Training a New Policy
 
 ```bash
 python -m emcop.prepare --split train
 python -m emcop.prepare --split val
 python -m emcop.run train
+```
+
+Training creates `runs/train/` and saves the best policy on the validation split as `runs/train/policy.pt`. To evaluate that policy instead of the pretrained one:
+
+```bash
 python -m emcop.run evaluate --policy runs/train/policy.pt --policy-only --output runs/retrained
 ```
 
-Training selects `runs/train/policy.pt` on validation scenes. Checkpoints from each validation are saved under `runs/train/validation/`.
-
 ## Rule Proposals
 
-Only new rule proposals with [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) require `OPENAI_API_KEY`. Evaluation and local fitting run offline.
+Only new rule proposals with [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) require `OPENAI_API_KEY`.
 
 ```bash
 python -m emcop.propose_rules

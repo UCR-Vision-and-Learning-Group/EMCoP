@@ -1,9 +1,13 @@
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import torch
+from huggingface_hub import hf_hub_download
 
+from emcop.checkpoints import REPO_ID, REVISION, resolve_checkpoints
 from emcop.run import ROOT, initialize, summarize
 from emcop.motion_model_io import load_cmp_model
 from emcop.planner import load_three_task_planner
@@ -52,11 +56,30 @@ class ReleaseTests(unittest.TestCase):
                 propose(rows)
         self.assertEqual(fit_candidates([], [], set()), [])
 
+    def test_checkpoint_integrity(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "invalid.pt"
+            path.write_bytes(b"invalid")
+            with patch("emcop.checkpoints.hf_hub_download", return_value=str(path)):
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    resolve_checkpoints()
+
+    def test_frozen_checkpoints(self):
+        with patch("emcop.checkpoints.hf_hub_download", wraps=hf_hub_download) as fetch:
+            frozen = resolve_checkpoints(include_policy=False, include_rules=False)
+            self.assertEqual(
+                set(frozen),
+                {"detection.pt", "segmentation.pt", "motion.pt", "planner.pt"},
+            )
+            self.assertEqual(fetch.call_count, len(frozen))
+            for name in frozen:
+                fetch.assert_any_call(REPO_ID, name, revision=REVISION)
+
     def test_policy_and_planner(self):
         torch.set_num_threads(1)
         cpu = torch.device("cpu")
-        ck = ROOT / "checkpoints"
-        state = torch.load(ck / "policy.pt", map_location=cpu, weights_only=True)
+        ck = resolve_checkpoints()
+        state = torch.load(ck["policy.pt"], map_location=cpu, weights_only=True)
         actor, _, head = initialize(cpu)
         actor.load_state_dict(state["actor"])
         head.load_state_dict(state["motion_head"])
@@ -69,9 +92,9 @@ class ReleaseTests(unittest.TestCase):
         )
         self.assertEqual((len(logits), tuple(rates.shape)), (32, (2, 1, 5)))
         self.assertTrue(torch.isfinite(h).all())
-        planner = load_three_task_planner(ck / "planner.pt", cpu)
+        planner = load_three_task_planner(ck["planner.pt"], cpu)
         load_cmp_model(
-            ck / "motion.pt",
+            ck["motion.pt"],
             json.loads((ROOT / "configs/motion.json").read_text()),
             cpu,
         )

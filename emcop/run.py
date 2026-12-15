@@ -10,6 +10,7 @@ import torch
 
 from .actor import StructuredPlanningActor
 from .channel_selection import channel_layouts
+from .checkpoints import resolve_checkpoints
 from .constraints import (
     ConstraintPrices,
     condition_limits,
@@ -87,8 +88,8 @@ def load_split(data, checkpoints, device, layouts, split, scenes):
         SimpleNamespace(
             det_dataset_root=data / "V2X-Sim-det",
             seg_dataset_root=data / "V2X-Sim-seg",
-            det_checkpoint=checkpoints / "detection.pt",
-            seg_checkpoint=checkpoints / "segmentation.pt",
+            det_checkpoint=checkpoints["detection.pt"],
+            seg_checkpoint=checkpoints["segmentation.pt"],
             split=split,
             device=device,
         ),
@@ -216,11 +217,9 @@ def main():
         "--scene", type=int, help="Evaluate one scene from the selected split."
     )
     test.add_argument("--split", choices=("val", "test"), default="test")
-    test.add_argument("--policy", type=Path, default=ROOT / "checkpoints/policy.pt")
+    test.add_argument("--policy", type=Path, help="Use a local policy checkpoint.")
     rule_source = test.add_mutually_exclusive_group()
-    rule_source.add_argument(
-        "--rules", type=Path, default=ROOT / "checkpoints/rules.json"
-    )
+    rule_source.add_argument("--rules", type=Path, help="Use a custom rule library.")
     rule_source.add_argument(
         "--policy-only",
         action="store_true",
@@ -234,7 +233,6 @@ def main():
     torch.backends.cudnn.deterministic = True
     torch.use_deterministic_algorithms(True)
     device = torch.device(args.device)
-    checkpoints = ROOT / "checkpoints"
     training = args.mode == "train"
     if training and any(
         (args.output / name).exists()
@@ -249,6 +247,10 @@ def main():
             p.error(f"official {split} scenes: {scenes}")
         scenes = [args.scene]
     cfg = read(ROOT / "configs/policy.json")
+    checkpoints = resolve_checkpoints(
+        include_policy=not training and args.policy is None,
+        include_rules=not training and not args.policy_only and args.rules is None,
+    )
     layouts = channel_layouts()
     datasets = {
         split: load_split(args.data, checkpoints, device, layouts, split, scenes)
@@ -258,7 +260,7 @@ def main():
             args.data, checkpoints, device, layouts, "val", splits["val"]
         )
     planner = load_three_task_planner(
-        checkpoints / "planner.pt", device
+        checkpoints["planner.pt"], device
     ).requires_grad_(False)
     seed = random.SystemRandom().getrandbits(32) if training else cfg["evaluation_seed"]
     random.seed(seed)
@@ -266,7 +268,7 @@ def main():
     torch.manual_seed(seed)
     actor, critic, head = initialize(device)
     motion = load_cmp_model(
-        checkpoints / "motion.pt", read(ROOT / "configs/motion.json"), device
+        checkpoints["motion.pt"], read(ROOT / "configs/motion.json"), device
     ).requires_grad_(False)
     store = MotionStore(args.data, motion, device)
     library = None
@@ -304,13 +306,16 @@ def main():
         train_policy(actor, head, critic, splits, replay, cfg, seed, args.output)
         return
 
-    saved = torch.load(args.policy, map_location="cpu", weights_only=True)
+    saved = torch.load(
+        args.policy or checkpoints["policy.pt"], map_location="cpu", weights_only=True
+    )
     actor.load_state_dict(saved["actor"])
     head.load_state_dict(saved["motion_head"])
     actor.eval()
     head.eval()
     prices = ConstraintPrices(**saved["prices"])
-    library = None if args.policy_only else read(args.rules)
+    if not args.policy_only:
+        library = read(args.rules or checkpoints["rules.json"])
     reports = []
     for step, scene in enumerate(scenes, 1):
         report, _ = replay(split, scene, prices)
