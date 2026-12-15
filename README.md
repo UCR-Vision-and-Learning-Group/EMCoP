@@ -123,4 +123,4 @@ The perception models and dataset preprocessing use [CoPerception](https://githu
 }
 ```
 
-[hf-model]: https://huggingface.co/UCR-Vision-and-Learning-Group/EMCoP
+[hf-model]: https://huggingface.co/UCR-VLG/EMCoP
