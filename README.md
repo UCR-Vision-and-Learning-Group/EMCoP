@@ -5,7 +5,7 @@
 **Advait Gupta, Hasin Us Sami, Basak Guler, Hang Qiu, Srikanth Krishnamurthy, Amit Roy-Chowdhury**<br>
 University of California, Riverside
 
-[![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b?logo=arxiv)](assets/EMCoP.pdf)
+[![Paper](https://img.shields.io/badge/Paper-arXiv-b31b1b?logo=arxiv)](https://arxiv.org/abs/YYMM.NNNNN)
 [![Project Page](https://img.shields.io/badge/Project-Page-356b85?logo=github)](https://ucr-vision-and-learning-group.github.io/EMCoP/)
 [![Hugging Face Checkpoints](https://img.shields.io/badge/Hugging%20Face-Checkpoints-ffd21e?logo=huggingface)][hf-model]
 
@@ -21,7 +21,7 @@ Cooperative perception lets vehicles share what they see, so a vehicle approachi
 
 ### Installation
 
-Use Python 3.10 on Linux. The commands below install PyTorch for CUDA 12.8 and the two upstream packages used for perception and tracking.
+Linux, Python 3.10, PyTorch 2.7.1, CUDA 12.8.
 
 ```bash
 git clone https://github.com/UCR-Vision-and-Learning-Group/EMCoP.git
@@ -35,8 +35,6 @@ bash scripts/setup_dependencies.sh
 
 ### Pretrained Checkpoints
 
-Place the five weights from [Hugging Face][hf-model] in `checkpoints/` at the repository root. The update-skipping rules and checksums are included in this repository.
-
 | Files in `checkpoints/` | Component |
 | --- | --- |
 | `policy.pt` | Joint communication policy |
@@ -44,7 +42,7 @@ Place the five weights from [Hugging Face][hf-model] in `checkpoints/` at the re
 | `detection.pt`, `segmentation.pt`, `motion.pt` | Frozen perception models |
 | [`rules.json`](checkpoints/rules.json) | Update-skipping rules |
 
-Verify the files before evaluation:
+### Verification
 
 ```bash
 (cd checkpoints && sha256sum -c SHA256SUMS)
@@ -53,14 +51,14 @@ python -m unittest discover -s tests
 
 ### Data Preparation
 
-From the repository root, download [V2X-Sim 2.0](https://ai4ce.github.io/V2X-Sim/download.html) and prepare the official test split. Cameras are not required:
+EMCoP uses the vehicle-only [V2X-Sim 2.0](https://ai4ce.github.io/V2X-Sim/download.html) data without camera images.
 
 ```bash
 python scripts/download_data.py
 python -m emcop.prepare --split test
 ```
 
-The preparation step follows the official scene split and produces three-second planning targets, vehicle poses, and vehicle-only segmentation inputs. It reuses complete segmentation scenes. To use another disk, pass the same `--data` directory to the downloader, preparation, and evaluation or training commands.
+The preparation script generates three-second planning targets, vehicle poses, and segmentation inputs for the official split. The download, preparation, training, and evaluation commands accept `--data` for a custom dataset directory.
 
 ## Evaluation
 
@@ -68,9 +66,9 @@ The preparation step follows the official scene split and produces three-second 
 python -m emcop.run evaluate
 ```
 
-This runs the frozen policy and rule library over the complete official test split. Per-scene reports and aggregate metrics are written to `runs/test/`. Volume is the ratio of transmitted task-message bytes to all-on bytes, summed over all frames. Gain is the fraction of the local-only to all-on ADE improvement retained. Predicted overlap is an open-loop metric, not an observed collision.
+The default evaluation runs EMCoP on the official test split and writes per-scene reports and aggregate metrics to `runs/test/`. Volume is the ratio of transmitted task-message bytes to all-on bytes, summed over all frames. Gain is the fraction of the local-only to all-on ADE improvement retained. Predicted overlap is the fraction of planned paths that intersect a recorded obstacle.
 
-To evaluate one scene or run the policy before update skipping:
+Single-scene evaluation and policy-only evaluation (EMCoP-RL):
 
 ```bash
 python -m emcop.run evaluate --scene 5 --output runs/scene5
@@ -90,19 +88,20 @@ python -m emcop.run evaluate --policy runs/train/policy.pt --policy-only --outpu
 
 Training selects `runs/train/policy.pt` on validation scenes. Checkpoints from each validation are saved under `runs/train/validation/`.
 
-## Rule proposals
+## Rule Proposals
 
-The bundled rules and local fitting do not require an API key. To generate new proposals with [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra), set `OPENAI_API_KEY` in your environment and run:
+Only new rule proposals with [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) require `OPENAI_API_KEY`. Evaluation and local fitting run offline.
 
 ```bash
 python -m emcop.propose_rules
 ```
 
-Only the proposer scenes' paired training measurements are sent to Astra. Thresholds are fitted locally on separate training scenes, with scene-level cross-validation and a 2 mm mean ADE tolerance. The command writes proposals and fitted candidates under `runs/rules/`; it does not overwrite the deployed library. To repeat fitting without contacting the API, pass `--proposals runs/rules/proposals.json`.
+The model receives paired measurements from the proposal scenes. Thresholds are fitted on separate training scenes using scene-level cross-validation and a 2 mm mean ADE tolerance. Proposals and fitted candidates are saved in `runs/rules/`.
 
-To check how newly fitted candidates interact during a full replay, use validation scenes:
+Offline refitting and validation:
 
 ```bash
+python -m emcop.propose_rules --proposals runs/rules/proposals.json
 python -m emcop.prepare --split val
 python -m emcop.run evaluate --split val --rules runs/rules/candidates.json --output runs/rules/validation
 ```
@@ -119,7 +118,7 @@ The perception models and dataset preprocessing use [CoPerception](https://githu
   author = {Gupta, Advait and Sami, Hasin Us and Guler, Basak and
             Qiu, Hang and Krishnamurthy, Srikanth and Roy-Chowdhury, Amit},
   year   = {2026},
-  url    = {https://ucr-vision-and-learning-group.github.io/EMCoP/}
+  url    = {https://arxiv.org/abs/YYMM.NNNNN}
 }
 ```
 
