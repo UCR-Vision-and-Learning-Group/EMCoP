@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from emcop.checkpoints import load_state
 from emcop.motion_config import CHECKPOINT_SCHEMA as CMP_CHECKPOINT_SCHEMA
 from emcop.motion_predictor import CMPMotionPredictor
 from pathlib import Path
@@ -20,10 +21,9 @@ def pose_matrix(pose: np.ndarray) -> np.ndarray:
 def load_cmp_model(
     checkpoint: Path, config: dict, device: torch.device
 ) -> CMPMotionPredictor:
-    saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if (
-        saved.get("schema") != CMP_CHECKPOINT_SCHEMA
-        or saved.get("phase") != "aggregation"
+        config.get("schema") != CMP_CHECKPOINT_SCHEMA
+        or config.get("phase") != "aggregation"
     ):
         raise RuntimeError("selected CMP checkpoint contract changed")
     model = CMPMotionPredictor(
@@ -34,5 +34,5 @@ def load_cmp_model(
         motion_modes=int(config["motion_modes"]),
         dropout=float(config["dropout"]),
     )
-    model.load_state_dict(saved["model"], strict=True)
+    model.load_state_dict(load_state(checkpoint, "motion"), strict=True)
     return model.to(device).eval()

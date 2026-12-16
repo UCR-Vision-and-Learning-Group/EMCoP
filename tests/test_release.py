@@ -8,7 +8,7 @@ import torch
 from huggingface_hub import hf_hub_download
 
 from emcop.checkpoints import REPO_ID, REVISION, resolve_checkpoints
-from emcop.run import ROOT, initialize, summarize
+from emcop.run import ROOT, initialize, load_policy, summarize
 from emcop.motion_model_io import load_cmp_model
 from emcop.planner import load_three_task_planner
 from emcop.rules import UpdateSkipping
@@ -58,7 +58,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_checkpoint_integrity(self):
         with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "invalid.pt"
+            path = Path(tmp) / "config.json"
             path.write_bytes(b"invalid")
             with patch("emcop.checkpoints.hf_hub_download", return_value=str(path)):
                 with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
@@ -66,20 +66,24 @@ class ReleaseTests(unittest.TestCase):
 
     def test_frozen_checkpoints(self):
         with patch("emcop.checkpoints.hf_hub_download", wraps=hf_hub_download) as fetch:
-            frozen = resolve_checkpoints(include_policy=False, include_rules=False)
-            self.assertEqual(
-                set(frozen),
-                {"detection.pt", "segmentation.pt", "motion.pt", "planner.pt"},
+            frozen, config = resolve_checkpoints(
+                include_policy=False, include_rules=False
             )
-            self.assertEqual(fetch.call_count, len(frozen))
+            self.assertEqual(
+                set(frozen), {"detection", "segmentation", "motion", "planner"}
+            )
+            self.assertEqual(fetch.call_count, len(frozen) + 1)
+            fetch.assert_any_call(REPO_ID, "config.json", revision=REVISION)
             for name in frozen:
-                fetch.assert_any_call(REPO_ID, name, revision=REVISION)
+                fetch.assert_any_call(
+                    REPO_ID, config["weights"][name], revision=REVISION
+                )
 
     def test_policy_and_planner(self):
         torch.set_num_threads(1)
         cpu = torch.device("cpu")
-        ck = resolve_checkpoints()
-        state = torch.load(ck["policy.pt"], map_location=cpu, weights_only=True)
+        ck, config = resolve_checkpoints()
+        state = load_policy(ck["policy"], config["policy"])
         actor, _, head = initialize(cpu)
         actor.load_state_dict(state["actor"])
         head.load_state_dict(state["motion_head"])
@@ -92,12 +96,8 @@ class ReleaseTests(unittest.TestCase):
         )
         self.assertEqual((len(logits), tuple(rates.shape)), (32, (2, 1, 5)))
         self.assertTrue(torch.isfinite(h).all())
-        planner = load_three_task_planner(ck["planner.pt"], cpu)
-        load_cmp_model(
-            ck["motion.pt"],
-            json.loads((ROOT / "configs/motion.json").read_text()),
-            cpu,
-        )
+        planner = load_three_task_planner(ck["planner"], config["planner"], cpu)
+        load_cmp_model(ck["motion"], config["motion"], cpu)
         speed, cmd = torch.tensor([3.0]), torch.tensor([1])
         with torch.no_grad():
             base = planner.forward_base_detailed(torch.zeros(1, 13, 32, 32), speed, cmd)

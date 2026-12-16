@@ -1,27 +1,13 @@
 from __future__ import annotations
 
+from emcop.checkpoints import load_state
 from emcop.dense_models import build_masked_detection_class
 from emcop.dense_models import build_masked_segmentation_class
 from emcop.layouts import FeatureLayout
-from typing import Any
-from typing import Mapping
 import argparse
 import torch
 
 TASK_SHAPES = {"detection": (256, 32, 32), "segmentation": (512, 32, 32)}
-
-
-def checkpoint_state(checkpoint: Mapping[str, Any]) -> dict[str, Any]:
-    state = checkpoint.get("model_state_dict", checkpoint.get("state_dict", checkpoint))
-    if not isinstance(state, Mapping):
-        raise ValueError("checkpoint does not contain a model state dictionary")
-    result = {}
-    for key, value in state.items():
-        name = key.removeprefix("module.")
-        if name in result:
-            raise ValueError(f"duplicate normalized checkpoint key: {name}")
-        result[name] = value
-    return result
 
 
 def scene_indices(dataset) -> dict[int, list[int]]:
@@ -69,8 +55,9 @@ class SegmentationStudy:
             compress_level=0,
             only_v2i=False,
         ).to(args.device)
-        checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-        self.model.load_state_dict(checkpoint_state(checkpoint), strict=True)
+        self.model.load_state_dict(
+            load_state(args.checkpoint, "segmentation"), strict=True
+        )
         self.model.eval()
         for parameter in self.model.parameters():
             parameter.requires_grad_(False)
@@ -135,8 +122,7 @@ class DetectionStudy:
             compress_level=0,
             only_v2i=False,
         ).to(args.device)
-        checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
-        self.model.load_state_dict(checkpoint_state(checkpoint), strict=True)
+        self.model.load_state_dict(load_state(args.checkpoint, "detection"), strict=True)
         self.model.eval()
         for parameter in self.model.parameters():
             parameter.requires_grad_(False)

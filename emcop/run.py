@@ -10,7 +10,7 @@ import torch
 
 from .actor import StructuredPlanningActor
 from .channel_selection import channel_layouts
-from .checkpoints import resolve_checkpoints
+from .checkpoints import load_state, resolve_checkpoints
 from .constraints import (
     ConstraintPrices,
     condition_limits,
@@ -44,6 +44,16 @@ def save_policy(path, checkpoint):
     tmp = path.with_suffix(".tmp")
     torch.save(checkpoint, tmp)
     tmp.replace(path)
+
+
+def load_policy(path, config):
+    if path.suffix != ".safetensors":
+        return torch.load(path, map_location="cpu", weights_only=True)
+    return {
+        "actor": load_state(path, "policy.actor"),
+        "motion_head": load_state(path, "policy.motion_head"),
+        "prices": config["prices"],
+    }
 
 
 class MotionStore:
@@ -88,8 +98,8 @@ def load_split(data, checkpoints, device, layouts, split, scenes):
         SimpleNamespace(
             det_dataset_root=data / "V2X-Sim-det",
             seg_dataset_root=data / "V2X-Sim-seg",
-            det_checkpoint=checkpoints["detection.pt"],
-            seg_checkpoint=checkpoints["segmentation.pt"],
+            det_checkpoint=checkpoints["detection"],
+            seg_checkpoint=checkpoints["segmentation"],
             split=split,
             device=device,
         ),
@@ -247,7 +257,7 @@ def main():
             p.error(f"official {split} scenes: {scenes}")
         scenes = [args.scene]
     cfg = read(ROOT / "configs/policy.json")
-    checkpoints = resolve_checkpoints(
+    checkpoints, model_config = resolve_checkpoints(
         include_policy=not training and args.policy is None,
         include_rules=not training and not args.policy_only and args.rules is None,
     )
@@ -260,7 +270,7 @@ def main():
             args.data, checkpoints, device, layouts, "val", splits["val"]
         )
     planner = load_three_task_planner(
-        checkpoints["planner.pt"], device
+        checkpoints["planner"], model_config["planner"], device
     ).requires_grad_(False)
     seed = random.SystemRandom().getrandbits(32) if training else cfg["evaluation_seed"]
     random.seed(seed)
@@ -268,7 +278,7 @@ def main():
     torch.manual_seed(seed)
     actor, critic, head = initialize(device)
     motion = load_cmp_model(
-        checkpoints["motion.pt"], read(ROOT / "configs/motion.json"), device
+        checkpoints["motion"], model_config["motion"], device
     ).requires_grad_(False)
     store = MotionStore(args.data, motion, device)
     library = None
@@ -306,16 +316,14 @@ def main():
         train_policy(actor, head, critic, splits, replay, cfg, seed, args.output)
         return
 
-    saved = torch.load(
-        args.policy or checkpoints["policy.pt"], map_location="cpu", weights_only=True
-    )
+    saved = load_policy(args.policy or checkpoints["policy"], model_config["policy"])
     actor.load_state_dict(saved["actor"])
     head.load_state_dict(saved["motion_head"])
     actor.eval()
     head.eval()
     prices = ConstraintPrices(**saved["prices"])
     if not args.policy_only:
-        library = read(args.rules or checkpoints["rules.json"])
+        library = read(args.rules or checkpoints["rules"])
     reports = []
     for step, scene in enumerate(scenes, 1):
         report, _ = replay(split, scene, prices)

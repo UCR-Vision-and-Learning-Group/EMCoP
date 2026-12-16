@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from emcop.checkpoints import load_state
 from emcop.metrics import HORIZON
 from emcop.path_query import RobustMultiTaskPlanner
 from emcop.path_query import RobustPlannerOutput
@@ -156,12 +157,12 @@ class ThreeTaskCMPPlanner(nn.Module):
         return ThreeTaskOutput(base.trajectory + residual, base, residual)
 
 
-def load_three_task_planner(path, device: torch.device) -> ThreeTaskCMPPlanner:
-    saved = torch.load(path, map_location="cpu", weights_only=True)
-    contract = saved["contract"]
+def load_three_task_planner(
+    path, contract: dict, device: torch.device
+) -> ThreeTaskCMPPlanner:
     if contract.get("architecture") != MODEL_ARCHITECTURE:
         raise RuntimeError("CMP planner checkpoint architecture changed")
     model = ThreeTaskCMPPlanner(residual_scale=float(contract["residual_scale"]))
-    model.load_state_dict(saved["model"], strict=True)
+    model.load_state_dict(load_state(path, "planner"), strict=True)
     model.freeze_base()
     return model.to(device).eval()

@@ -1,22 +1,24 @@
 import hashlib
+import json
 from pathlib import Path
 
 from huggingface_hub import hf_hub_download
+from safetensors import safe_open
 
 REPO_ID = "UCR-VLG/EMCoP"
-REVISION = "cbcbc78113a8b2246f114695888699f9be44ac70"
+REVISION = "ea63b6d20d095cba71786e0bb7ad7367590db463"
 CHECKPOINTS = Path(__file__).resolve().parents[1] / "checkpoints"
 
 
 def resolve_checkpoints(*, include_policy=True, include_rules=True):
-    paths = {}
+    checksums = {}
     for line in (CHECKPOINTS / "SHA256SUMS").read_text().splitlines():
-        expected, name = line.split()
-        if name == "policy.pt" and not include_policy:
-            continue
+        digest, name = line.split()
+        checksums[name] = digest
+
+    def verified(name):
+        expected = checksums[name]
         if name == "rules.json":
-            if not include_rules:
-                continue
             path = CHECKPOINTS / name
         else:
             path = Path(hf_hub_download(REPO_ID, name, revision=REVISION))
@@ -27,10 +29,31 @@ def resolve_checkpoints(*, include_policy=True, include_rules=True):
                 digest.update(block)
         if digest.hexdigest() != expected:
             raise ValueError(f"SHA-256 mismatch for {name} at {path}")
-        paths[name] = path
-    return paths
+        return path
+
+    config = json.loads(verified("config.json").read_text())
+    paths = {
+        component: verified(filename)
+        for component, filename in config["weights"].items()
+        if component != "policy" or include_policy
+    }
+    if include_rules:
+        paths["rules"] = verified("rules.json")
+    return paths, config
+
+
+def load_state(path, component):
+    prefix = component + "."
+    with safe_open(str(path), framework="pt", device="cpu") as f:
+        return {
+            key.removeprefix(prefix): f.get_tensor(key)
+            for key in f.keys()
+            if key.startswith(prefix)
+        }
 
 
 if __name__ == "__main__":
-    for name in resolve_checkpoints():
-        print(f"{name}: OK")
+    paths, _ = resolve_checkpoints()
+    print("config.json: OK")
+    for path in paths.values():
+        print(f"{path.name}: OK")

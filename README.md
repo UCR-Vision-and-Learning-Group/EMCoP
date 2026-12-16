@@ -35,7 +35,7 @@ bash scripts/setup_dependencies.sh
 
 ### Pretrained Models
 
-EMCoP downloads the required weights from [Hugging Face][hf-model] on first use and verifies their SHA-256 checksums. Subsequent runs use the Hugging Face cache.
+EMCoP downloads the model configuration and required Safetensors weights from [Hugging Face][hf-model] on first use and verifies their SHA-256 checksums. Subsequent runs use the Hugging Face cache.
 
 Optional prefetch and verification:
 
