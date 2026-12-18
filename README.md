@@ -5,7 +5,7 @@
 **Advait Gupta, Hasin Us Sami, Basak Guler, Hang Qiu, Srikanth Krishnamurthy, Amit Roy-Chowdhury**<br>
 University of California, Riverside
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv-b31b1b?logo=arxiv)](https://arxiv.org/abs/YYMM.NNNNN)
+[![Paper](https://img.shields.io/badge/Paper-arXiv-b31b1b?logo=arxiv)](https://arxiv.org/pdf/2612.29142)
 [![Project Page](https://img.shields.io/badge/Project-Page-356b85?logo=github)](https://ucr-vision-and-learning-group.github.io/EMCoP/)
 [![Hugging Face Checkpoints](https://img.shields.io/badge/Hugging%20Face-Checkpoints-ffd21e?logo=huggingface)][hf-model]
 
@@ -118,7 +118,9 @@ The perception models and dataset preprocessing use [CoPerception](https://githu
   author = {Gupta, Advait and Sami, Hasin Us and Guler, Basak and
             Qiu, Hang and Krishnamurthy, Srikanth and Roy-Chowdhury, Amit},
   year   = {2026},
-  url    = {https://arxiv.org/abs/YYMM.NNNNN}
+  eprint = {2612.29142},
+  archivePrefix = {arXiv},
+  url    = {https://arxiv.org/pdf/2612.29142}
 }
 ```
 
