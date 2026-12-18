@@ -113,14 +113,14 @@ The perception models and dataset preprocessing use [CoPerception](https://githu
 ## Citation
 
 ```bibtex
-@misc{gupta2026emcop,
-  title  = {{EMCoP}: Efficient Multi-Task Cooperative Perception},
-  author = {Gupta, Advait and Sami, Hasin Us and Guler, Basak and
-            Qiu, Hang and Krishnamurthy, Srikanth and Roy-Chowdhury, Amit},
-  year   = {2026},
-  eprint = {2612.29142},
-  archivePrefix = {arXiv},
-  url    = {https://arxiv.org/pdf/2612.29142}
+@misc{gupta2026emcopefficientmultitaskcooperative,
+      title={EMCoP: Efficient Multi-Task Cooperative Perception}, 
+      author={Advait Gupta and Hasin Us Sami and Basak Guler and Hang Qiu and Srikanth Krishnamurthy and Amit Roy-Chowdhury},
+      year={2026},
+      eprint={2612.29142},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.29142}, 
 }
 ```
 
